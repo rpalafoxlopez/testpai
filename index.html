@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba de Evaluación PAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #4b6cb7, #182848);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .info-panel {
+            display: flex;
+            justify-content: space-between;
+            background-color: #f0f5ff;
+            padding: 15px 25px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .timer, .score, .progress {
+            display: flex;
+            align-items: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+        
+        .timer i, .score i, .progress i {
+            margin-right: 8px;
+            color: #4b6cb7;
+        }
+        
+        .timer {
+            color: #e74c3c;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .question-container {
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px dashed #ddd;
+        }
+        
+        .question-number {
+            display: inline-block;
+            background-color: #4b6cb7;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 36px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+        
+        .question-text {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: #2c3e50;
+        }
+        
+        .options-container {
+            display: grid;
+            gap: 12px;
+        }
+        
+        .option {
+            padding: 15px;
+            border: 2px solid #e1e8ed;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+        }
+        
+        .option:hover {
+            background-color: #f8f9fa;
+            border-color: #c1d1e0;
+        }
+        
+        .option.selected {
+            background-color: #e3f2fd;
+            border-color: #4b6cb7;
+        }
+        
+        .option.correct {
+            background-color: #d4edda;
+            border-color: #28a745;
+        }
+        
+        .option.incorrect {
+            background-color: #f8d7da;
+            border-color: #dc3545;
+        }
+        
+        .option-letter {
+            display: inline-block;
+            width: 30px;
+            height: 30px;
+            background-color: #e1e8ed;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            margin-right: 15px;
+            font-weight: bold;
+        }
+        
+        .selected .option-letter {
+            background-color: #4b6cb7;
+            color: white;
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-prev {
+            background-color: #6c757d;
+            color: white;
+        }
+        
+        .btn-prev:hover {
+            background-color: #5a6268;
+        }
+        
+        .btn-next {
+            background-color: #4b6cb7;
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background-color: #3a5795;
+        }
+        
+        .btn-submit {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            background-color: #218838;
+        }
+        
+        .btn-restart {
+            background-color: #ffc107;
+            color: #333;
+        }
+        
+        .btn-restart:hover {
+            background-color: #e0a800;
+        }
+        
+        .results-container {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .results-container h2 {
+            color: #182848;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+        
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: conic-gradient(#4b6cb7 0%, #e0e0e0 0%);
+            margin: 30px auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+        
+        .score-circle::before {
+            content: '';
+            position: absolute;
+            width: 160px;
+            height: 160px;
+            background-color: white;
+            border-radius: 50%;
+        }
+        
+        .score-value {
+            position: relative;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #182848;
+        }
+        
+        .feedback {
+            margin-top: 30px;
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            padding: 20px;
+            border-radius: 10px;
+            background-color: #f8f9fa;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 8px;
+            }
+            
+            .info-panel {
+                flex-direction: column;
+                gap: 10px;
+                align-items: center;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .question-text {
+                font-size: 1.1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-graduation-cap"></i> Prueba de Evaluación PAI</h1>
+            <p class="subtitle">Evaluación de conocimientos generales - Tiempo limitado: 5 minutos</p>
+        </header>
+        
+        <div class="info-panel">
+            <div class="timer">
+                <i class="fas fa-clock"></i>
+                <span id="time">05:00</span>
+            </div>
+            <div class="score">
+                <i class="fas fa-star"></i>
+                Puntaje: <span id="current-score">0</span>/100
+            </div>
+            <div class="progress">
+                <i class="fas fa-list-ol"></i>
+                Pregunta: <span id="current-question">1</span>/10
+            </div>
+        </div>
+        
+        <div class="content">
+            <!-- Pantalla de inicio -->
+            <div id="start-screen" class="question-container">
+                <h2>Instrucciones de la prueba</h2>
+                <p style="margin-top: 20px; margin-bottom: 15px;">Esta prueba evalúa tus conocimientos en diversas áreas. Por favor, lee atentamente las siguientes instrucciones:</p>
+                <ul style="margin-left: 20px; margin-bottom: 20px;">
+                    <li>La prueba consta de 10 preguntas de diferentes tipos</li>
+                    <li>Tienes un tiempo límite de 5 minutos para completarla</li>
+                    <li>Cada pregunta correcta vale 10 puntos</li>
+                    <li>No hay penalización por respuestas incorrectas</li>
+                    <li>Puedes navegar entre preguntas usando los botones "Anterior" y "Siguiente"</li>
+                    <li>Para seleccionar una respuesta, haz clic sobre ella</li>
+                </ul>
+                <p style="font-weight: bold; color: #4b6cb7;">¡Buena suerte!</p>
+                <div style="text-align: center; margin-top: 40px;">
+                    <button id="start-btn" class="btn-submit" style="padding: 15px 40px; font-size: 1.2rem;">
+                        <i class="fas fa-play-circle"></i> Iniciar Prueba
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Contenedor de preguntas (inicialmente oculto) -->
+            <div id="questions-container" class="hidden">
+                <!-- Las preguntas se generarán dinámicamente aquí -->
+            </div>
+            
+            <!-- Navegación (inicialmente oculta) -->
+            <div id="navigation" class="navigation hidden">
+                <button id="prev-btn" class="btn-prev"><i class="fas fa-arrow-left"></i> Anterior</button>
+                <button id="next-btn" class="btn-next">Siguiente <i class="fas fa-arrow-right"></i></button>
+                <button id="submit-btn" class="btn-submit hidden">Finalizar Prueba</button>
+            </div>
+            
+            <!-- Resultados (inicialmente oculto) -->
+            <div id="results-container" class="results-container hidden">
+                <h2><i class="fas fa-chart-line"></i> Resultados de la Prueba</h2>
+                <div class="score-circle" id="score-circle">
+                    <div class="score-value" id="final-score">0</div>
+                </div>
+                <p id="result-message" class="feedback">¡Has completado la prueba!</p>
+                <div style="margin-top: 30px;">
+                    <button id="restart-btn" class="btn-restart"><i class="fas fa-redo-alt"></i> Reiniciar Prueba</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Variables globales
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let timeLeft = 300; // 5 minutos en segundos
+        let timerInterval;
+        let userAnswers = Array(10).fill(null);
+        
+        // Definición de las preguntas
+        const questions = [
+            {
+                type: "multiple-choice",
+                question: "¿Cuál es la capital de Francia?",
+                options: ["Madrid", "Londres", "París", "Berlín"],
+                correctAnswer: 2
+            },
+            {
+                type: "true-false",
+                question: "El sol es una estrella.",
+                options: ["Verdadero", "Falso"],
+                correctAnswer: 0
+            },
+            {
+                type: "multiple-choice",
+                question: "¿En qué año llegó el hombre a la luna por primera vez?",
+                options: ["1965", "1969", "1972", "1958"],
+                correctAnswer: 1
+            },
+            {
+                type: "multiple-choice",
+                question: "¿Cuál es el río más largo del mundo?",
+                options: ["Nilo", "Amazonas", "Yangtsé", "Misisipi"],
+                correctAnswer: 1
+            },
+            {
+                type: "true-false",
+                question: "La molécula del agua es H2O2.",
+                options: ["Verdadero", "Falso"],
+                correctAnswer: 1
+            },
+            {
+                type: "multiple-choice",
+                question: "¿Quién pintó la 'Mona Lisa'?",
+                options: ["Vincent van Gogh", "Pablo Picasso", "Leonardo da Vinci", "Miguel Ángel"],
+                correctAnswer: 2
+            },
+            {
+                type: "multiple-choice",
+                question: "¿Cuál es el elemento químico más abundante en el universo?",
+                options: ["Oxígeno", "Carbono", "Hierro", "Hidrógeno"],
+                correctAnswer: 3
+            },
+            {
+                type: "true-false",
+                question: "El número π (pi) es un número racional.",
+                options: ["Verdadero", "Falso"],
+                correctAnswer: 1
+            },
+            {
+                type: "multiple-choice",
+                question: "¿Cuál es el océano más grande del mundo?",
+                options: ["Atlántico", "Índico", "Pacífico", "Ártico"],
+                correctAnswer: 2
+            },
+            {
+                type: "multiple-choice",
+                question: "¿En qué continente se encuentra Egipto?",
+                options: ["Asia", "Europa", "África", "América"],
+                correctAnswer: 2
+            }
+        ];
+        
+        // Elementos del DOM
+        const startScreen = document.getElementById('start-screen');
+        const questionsContainer = document.getElementById('questions-container');
+        const navigation = document.getElementById('navigation');
+        const resultsContainer = document.getElementById('results-container');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const timeDisplay = document.getElementById('time');
+        const currentScoreDisplay = document.getElementById('current-score');
+        const currentQuestionDisplay = document.getElementById('current-question');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const scoreCircle = document.getElementById('score-circle');
+        const resultMessage = document.getElementById('result-message');
+        
+        // Iniciar la prueba
+        startBtn.addEventListener('click', startTest);
+        
+        // Navegación
+        prevBtn.addEventListener('click', showPreviousQuestion);
+        nextBtn.addEventListener('click', showNextQuestion);
+        submitBtn.addEventListener('click', finishTest);
+        restartBtn.addEventListener('click', restartTest);
+        
+        // Función para iniciar la prueba
+        function startTest() {
+            startScreen.classList.add('hidden');
+            questionsContainer.classList.remove('hidden');
+            navigation.classList.remove('hidden');
+            
+            // Iniciar temporizador
+            startTimer();
+            
+            // Generar las preguntas
+            generateQuestions();
+            
+            // Mostrar la primera pregunta
+            showQuestion(currentQuestionIndex);
+        }
+        
+        // Función para iniciar el temporizador
+        function startTimer() {
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    finishTest();
+                }
+            }, 1000);
+        }
+        
+        // Función para actualizar la visualización del temporizador
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Cambiar color cuando quede poco tiempo
+            if (timeLeft <= 60) {
+                timeDisplay.parentElement.style.color = '#e74c3c';
+            }
+        }
+        
+        // Función para generar las preguntas en el DOM
+        function generateQuestions() {
+            questions.forEach((question, index) => {
+                const questionElement = document.createElement('div');
+                questionElement.className = 'question-container';
+                questionElement.id = `question-${index}`;
+                
+                let optionsHTML = '';
+                const optionLetters = ['A', 'B', 'C', 'D'];
+                
+                question.options.forEach((option, optionIndex) => {
+                    optionsHTML += `
+                        <div class="option" data-index="${optionIndex}">
+                            <div class="option-letter">${optionLetters[optionIndex]}</div>
+                            <div class="option-text">${option}</div>
+                        </div>
+                    `;
+                });
+                
+                questionElement.innerHTML = `
+                    <div class="question-number">${index + 1}</div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options-container">${optionsHTML}</div>
+                `;
+                
+                questionsContainer.appendChild(questionElement);
+                
+                // Agregar eventos a las opciones
+                const options = questionElement.querySelectorAll('.option');
+                options.forEach(option => {
+                    option.addEventListener('click', () => selectOption(index, parseInt(option.dataset.index)));
+                });
+            });
+            
+            // Ocultar todas las preguntas excepto la primera
+            for (let i = 1; i < questions.length; i++) {
+                document.getElementById(`question-${i}`).classList.add('hidden');
+            }
+        }
+        
+        // Función para mostrar una pregunta específica
+        function showQuestion(index) {
+            // Ocultar todas las preguntas
+            document.querySelectorAll('.question-container').forEach(question => {
+                question.classList.add('hidden');
+            });
+            
+            // Mostrar la pregunta actual
+            document.getElementById(`question-${index}`).classList.remove('hidden');
+            
+            // Resaltar la opción seleccionada previamente (si existe)
+            if (userAnswers[index] !== null) {
+                const options = document.querySelectorAll(`#question-${index} .option`);
+                options.forEach(option => {
+                    option.classList.remove('selected');
+                    if (parseInt(option.dataset.index) === userAnswers[index]) {
+                        option.classList.add('selected');
+                    }
+                });
+            }
+            
+            // Actualizar la visualización de la pregunta actual
+            currentQuestionDisplay.textContent = index + 1;
+            
+            // Actualizar estado de los botones de navegación
+            prevBtn.disabled = index === 0;
+            prevBtn.style.opacity = index === 0 ? 0.5 : 1;
+            
+            // Mostrar/ocultar botón de finalizar
+            if (index === questions.length - 1) {
+                nextBtn.classList.add('hidden');
+                submitBtn.classList.remove('hidden');
+            } else {
+                nextBtn.classList.remove('hidden');
+                submitBtn.classList.add('hidden');
+            }
+        }
+        
+        // Función para seleccionar una opción
+        function selectOption(questionIndex, optionIndex) {
+            userAnswers[questionIndex] = optionIndex;
+            
+            // Resaltar la opción seleccionada
+            const options = document.querySelectorAll(`#question-${questionIndex} .option`);
+            options.forEach(option => {
+                option.classList.remove('selected');
+                if (parseInt(option.dataset.index) === optionIndex) {
+                    option.classList.add('selected');
+                }
+            });
+            
+            // Calcular puntaje actual
+            calculateScore();
+        }
+        
+        // Función para calcular el puntaje
+        function calculateScore() {
+            score = 0;
+            questions.forEach((question, index) => {
+                if (userAnswers[index] === question.correctAnswer) {
+                    score += 10;
+                }
+            });
+            
+            currentScoreDisplay.textContent = score;
+        }
+        
+        // Función para mostrar la pregunta anterior
+        function showPreviousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+        
+        // Función para mostrar la siguiente pregunta
+        function showNextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            }
+        }
+        
+        // Función para finalizar la prueba
+        function finishTest() {
+            clearInterval(timerInterval);
+            
+            // Calcular puntaje final
+            calculateScore();
+            
+            // Ocultar secciones
+            questionsContainer.classList.add('hidden');
+            navigation.classList.add('hidden');
+            
+            // Mostrar resultados
+            resultsContainer.classList.remove('hidden');
+            
+            // Mostrar puntaje final
+            finalScoreDisplay.textContent = score;
+            
+            // Actualizar el círculo de puntaje
+            const percentage = (score / 100) * 100;
+            scoreCircle.style.background = `conic-gradient(#4b6cb7 ${percentage}%, #e0e0e0 ${percentage}%)`;
+            
+            // Mostrar mensaje según el puntaje
+            let message = "";
+            if (score >= 90) {
+                message = "¡Excelente! Tienes un conocimiento excepcional.";
+            } else if (score >= 70) {
+                message = "¡Muy bien! Tienes un buen nivel de conocimientos.";
+            } else if (score >= 50) {
+                message = "Buen trabajo. Hay algunos temas que puedes repasar.";
+            } else {
+                message = "Puedes mejorar. Considera repasar los temas evaluados.";
+            }
+            
+            resultMessage.textContent = message;
+            
+            // Mostrar respuestas correctas e incorrectas
+            showAnswersReview();
+        }
+        
+        // Función para mostrar revisión de respuestas
+        function showAnswersReview() {
+            let reviewHTML = "<h3 style='margin-bottom: 15px;'>Revisión de respuestas:</h3>";
+            
+            questions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                const isCorrect = userAnswer === question.correctAnswer;
+                
+                reviewHTML += `
+                    <div style="margin-bottom: 15px; padding: 10px; border-radius: 5px; background-color: ${isCorrect ? '#d4edda' : '#f8d7da'};">
+                        <div style="font-weight: bold;">Pregunta ${index + 1}: ${question.question}</div>
+                        <div>Tu respuesta: ${userAnswer !== null ? question.options[userAnswer] : 'Sin responder'} 
+                        <span style="color: ${isCorrect ? '#28a745' : '#dc3545'}; font-weight: bold;">${isCorrect ? '✓' : '✗'}</span></div>
+                        ${!isCorrect ? `<div>Respuesta correcta: ${question.options[question.correctAnswer]}</div>` : ''}
+                    </div>
+                `;
+            });
+            
+            const reviewElement = document.createElement('div');
+            reviewElement.innerHTML = reviewHTML;
+            reviewElement.style.textAlign = 'left';
+            reviewElement.style.marginTop = '20px';
+            
+            resultMessage.after(reviewElement);
+        }
+        
+        // Función para reiniciar la prueba
+        function restartTest() {
+            // Restablecer variables
+            currentQuestionIndex = 0;
+            score = 0;
+            timeLeft = 300;
+            userAnswers = Array(10).fill(null);
+            
+            // Restablecer visualizaciones
+            currentScoreDisplay.textContent = '0';
+            currentQuestionDisplay.textContent = '1';
+            timeDisplay.textContent = '05:00';
+            timeDisplay.parentElement.style.color = '';
+            
+            // Ocultar/mostrar secciones
+            resultsContainer.classList.add('hidden');
+            startScreen.classList.remove('hidden');
+            
+            // Limpiar preguntas anteriores
+            questionsContainer.innerHTML = '';
+            
+            // Remover revisión de respuestas si existe
+            const reviewElement = document.querySelector('.results-container div[style*="text-align: left"]');
+            if (reviewElement) {
+                reviewElement.remove();
+            }
+        }
+    </script>
+</body>
+</html>
